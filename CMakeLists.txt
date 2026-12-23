@@ -8,7 +8,7 @@ project(ipxx
 	LANGUAGES "CXX"
 )
 
-option(IPXX_BUILD_TESTS "Build tests" ON)
+option(IPXX_BUILD_TESTS "Build tests" OFF)
 
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_STANDARD 20)
