@@ -31,6 +31,6 @@ foreach(TARGET IN LISTS TESTS)
 
 	add_test(
 		NAME ${TARGET}
-		COMMAND ${TARGET}
+		COMMAND $<TARGET_FILE:${TARGET}>
 	)
 endforeach()
