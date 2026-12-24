@@ -43,6 +43,42 @@ TEST_CASE("v6") {
 	CHECK_FALSE(v6Host.contains(Address("2001:db8::2")));
 }
 
+TEST_CASE("host") {
+	Subnet v4;
+	CHECK(v4.setHost(Address("192.0.2.10")));
+	CHECK(v4.prefix() == 32);
+	CHECK(v4.address() == Address("192.0.2.10"));
+	CHECK(v4.contains(Address("192.0.2.10")));
+	CHECK_FALSE(v4.contains(Address("192.0.2.11")));
+	CHECK(v4.text() == "192.0.2.10/32");
+
+	Subnet v6;
+	CHECK(v6.setHost(Address("2001:db8::1")));
+	CHECK(v6.prefix() == 128);
+	CHECK(v6.contains(Address("2001:db8::1")));
+	CHECK(v6.text() == "[2001:db8::1]/128");
+
+	// Mapped address is a v4 host.
+	Subnet mapped;
+	CHECK(mapped.setHost(Address("::ffff:192.0.2.10")));
+	CHECK(mapped.prefix() == 32);
+	CHECK(mapped.address().isV4());
+
+	// These cannot be hosts.
+	CHECK_FALSE(Subnet().setHost(Address()));
+	CHECK_FALSE(Subnet().setHost(Address::anyV4()));
+	CHECK_FALSE(Subnet().setHost(Address::anyV6()));
+	CHECK_FALSE(Subnet().setHost(Address("224.0.0.1")));
+	CHECK_FALSE(Subnet().setHost(Address("ff02::1")));
+	CHECK_FALSE(Subnet().setHost(Address("255.255.255.255")));
+
+	// A failed setHost leaves the previous value.
+	Subnet kept(Address("10.0.0.0"), 8);
+	CHECK_FALSE(kept.setHost(Address("224.0.0.1")));
+	CHECK(kept.prefix() == 8);
+	CHECK(kept.address() == Address("10.0.0.0"));
+}
+
 TEST_CASE("illegal construction") {
 	CHECK(Subnet(Address("192.0.2.0"), 33).isNull());
 	CHECK(Subnet(Address("2001:db8::"), 129).isNull());

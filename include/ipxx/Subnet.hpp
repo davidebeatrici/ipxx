@@ -81,6 +81,21 @@ public:
 	}
 
 	/**
+	 * Sets a host route for @p address: /32 for v4, /128 for v6.
+	 *
+	 * Fails, leaving the subnet unchanged, when the address is null, wildcard,
+	 * multicast, or the limited broadcast. Those are not host addresses.
+	 *
+	 * @return False when the address cannot be a host.
+	 */
+	bool setHost(const Address &address) {
+		if (address.isNull() || address.isWildcard() || address.isMulticast() || address.isBroadcast()) {
+			return false;
+		}
+		return set(address, address.isV4() ? 32 : 128);
+	}
+
+	/**
 	 * Replaces the prefix.
 	 *
 	 * Fails on a null address or a prefix the current family cannot hold.
